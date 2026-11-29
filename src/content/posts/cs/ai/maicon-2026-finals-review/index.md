@@ -3,7 +3,7 @@ title: "2026 국방 AI 경진대회(MAICON) 본선 후기"
 date: 2026-11-21T20:00:00+09:00
 category: "Computer Science"
 subcategory: "AI"
-tags: ["MAICON", "국방 AI 경진대회", "객체인식", "AI 에이전트"]
+tags: ["2026", "국방AI경진대회", "MAICON", "마이콘", "객체인식", "AI 에이전트"]
 description: "군 복무 중 피지컬A100 팀으로 참가한 2026 국방 AI 경진대회 본선 후기입니다. 서로 다른 부대와 학교에서 만난 다섯 사람이 팀을 꾸리고, 새벽 연습 주행부터 마지막 날의 기권과 시상식까지 함께한 사흘을 기록했습니다."
 ---
 ![연습경기장 A 안내판. B-1부터 R-3까지 진영 칸과 본선 10개 팀 이름표가 붙어 있다](./practice-arena-board.jpg)
