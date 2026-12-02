@@ -96,11 +96,12 @@ const gate = (name, status, detail = '') => results.push({ gate: name, status, d
   const gl = which('gitleaks');
   if (!gl) gate('secrets:gitleaks', 'SKIP', 'gitleaks not installed');
   else {
+    const cfg = fs.existsSync(path.join(ROOT, '.gitleaks.toml')) ? ['-c', '.gitleaks.toml'] : [];
     const args = MODE === 'staged'
-      ? ['git', '--staged', '--redact', '--no-banner', '--exit-code', '1']
-      : ['dir', '.', '--redact', '--no-banner', '--exit-code', '1'];
+      ? ['git', '--staged', ...cfg, '--redact', '-v', '--no-color', '--no-banner', '--exit-code', '1']
+      : ['dir', '.', ...cfg, '--redact', '-v', '--no-color', '--no-banner', '--exit-code', '1'];
     const r = runBin(gl, args, { timeout: 120000 });
-    gate('secrets:gitleaks', r.status === 0 ? 'PASS' : 'FAIL', r.status === 0 ? '' : tail(r.out));
+    gate('secrets:gitleaks', r.status === 0 ? 'PASS' : 'FAIL', r.status === 0 ? '' : tail(r.out, 12));
   }
 }
 

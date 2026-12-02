@@ -6,12 +6,12 @@ useDefault = true
 [[allowlists]]
 description = "Local untracked migration cache and build/dependency folders"
 paths = [
-  '''^scripts/migrate-tistory/cache/''',
-  '''^(node_modules|dist|\.astro)/''',
+  '''(^|/)scripts/migrate-tistory/cache/''',
+  '''(^|/)(node_modules|dist|\.astro)/''',
 ]
 
 [[allowlists]]
 description = "Public Firebase Web SDK client apiKey (browser-exposed by design; protected by firestore.rules)"
-paths = ['''^src/site\.config\.ts$''']
+paths = ['''(^|/)src/site\.config\.ts$''']
 regexTarget = "line"
 regexes = ['''apiKey:\s*['"]AIza[0-9A-Za-z_-]{35}['"]''']
