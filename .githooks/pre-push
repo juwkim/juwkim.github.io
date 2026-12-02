@@ -1,0 +1,13 @@
+#!/bin/sh
+# Tier 2 gate: full verification before push. Activate with: git config core.hooksPath .githooks
+ROOT="$(git rev-parse --show-toplevel)" || exit 1
+if [ ! -f "$ROOT/scripts/verify-all.mjs" ]; then
+  echo "[pre-push] scripts/verify-all.mjs not found; skipping verification." >&2
+  exit 0
+fi
+if ! command -v node >/dev/null 2>&1; then
+  echo "[pre-push] node not found on PATH; skipping verification." >&2
+  exit 0
+fi
+cd "$ROOT" || exit 1
+exec node scripts/verify-all.mjs --full

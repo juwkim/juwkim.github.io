@@ -7,7 +7,7 @@
 - 새 세션에서 이어갈 때는 [오르카 인수인계](docs/orca-handoff.md)와 [논의 백로그](docs/discussion-backlog.md)를 읽어 현재 상태를 확인합니다.
 
 ## 위임
-- 가능한 경우 기본 위임 모델은 Claude Opus 5.5 medium입니다. Anthropic API에서는 model `claude-opus-5-5`, `output_config.effort: medium`을 사용합니다.
+- 모델 배정과 추론 강도는 전역 `agent-harness/control-plane.toml` v3.0(`min_effort = high`, 역할 표 기준)을 따릅니다.
 - 호출 가능 여부와 실제 위임 여부를 사실대로 밝힙니다. 토큰 값은 어디에도 기록하지 않습니다.
 - 필요하면 답변 전에 위임한 작업과 현재 상태를 중간 보고합니다.
 
@@ -18,7 +18,11 @@
   3. [`docs/discussion-backlog.md`](docs/discussion-backlog.md) 요약 (중복 없이 한 번만: 남은 할 일(지금 바로 가능), 막힌 일, 나중에 확인할 일, 더 논의할 결정)
 - 확인하지 못한 결과는 미확인으로 표시하고, 비어 있는 항목은 `없음`으로 짧게 적습니다. 단순 질문에는 이 형식을 강제하지 않습니다.
 - 답변의 백로그 요약에는 `[ ]` 같은 체크박스 기호를 넣지 않고 읽기 좋게 정리합니다.
-- **더 논의할 결정**을 보여 줄 때는 추천안 기호만 적지 말고 **모든 선택지와 간단한 설명을 함께 제시한 뒤 추천안을 표시**하며, 지금 논의할 후보나 논의 전 선행 조건을 명시합니다.
+- `더 논의할 결정`을 보여 줄 때는 추천안 기호만 적지 말고 모든 선택지와 간단한 설명을 함께 제시한 뒤 추천안을 표시하며, 지금 논의할 후보나 논의 전 선행 조건을 명시합니다.
+
+## 단일 검증 진입점
+- 커밋 전(`.githooks/pre-commit`): `node scripts/verify-all.mjs --staged`
+- 푸시 전·CI(`.githooks/pre-push`): `node scripts/verify-all.mjs --full` (발행 블로그 글 `src/content/posts/`는 한국어 마크다운 강조 린트에서 제외, 공개 Firebase 웹 키와 로컬 캐시는 `.gitleaks.toml` 허용 목록 관리)
 
 ## 작업 범위
 - 지금 당장 할 수 있는 남은 할 일, 막힌 일, 특정 날짜·조건 이후에 볼 나중에 확인할 일, 추천안을 포함한 더 논의할 결정은 기존 `docs/discussion-backlog.md`에 보관하며 그 문서의 우선순위를 따릅니다.

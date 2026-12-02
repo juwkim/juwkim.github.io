@@ -1,0 +1,13 @@
+{
+  "_comment": "Universal project-local hooks manifest .agents/project-hooks.json (schema version 1). Named project-hooks.json, not hooks.json, so it does not collide with Antigravity native workspace .agents/hooks.json auto-discovery. Global agent-harness/hooks/pre-tool-guard.mjs (PreToolUse) and stop-quality-guard.mjs (Stop) run these entries only when this repo is under [hooks].trusted_project_hook_roots in agent-harness/control-plane.toml. Each script must live in .agents/hooks/ (.mjs/.cjs/.js), read the vendor payload JSON on stdin, accept --vendor, and print one JSON line: PreToolUse {decision:'deny'|'ask', reason} or Stop {decision:'block'|'continue', reason}; print {} to allow. Disable one hook with JUWKIM_DISABLED_HOOKS=<name>. To activate the example, move the _example_Stop entry into Stop and create the script.",
+  "version": 1,
+  "PreToolUse": [],
+  "Stop": [],
+  "_example_Stop": [
+    {
+      "name": "example-guard",
+      "script": ".agents/hooks/example-guard.mjs",
+      "timeout": 10
+    }
+  ]
+}
