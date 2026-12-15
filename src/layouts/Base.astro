@@ -15,7 +15,9 @@ interface Props {
 const { title, description = SITE.description, type = 'website' } = Astro.props;
 // 탭 이름: 홈은 "juwkim의 이야기", 나머지는 "페이지 이름 · juwkim"
 const pageTitle = title ? `${title} · ${SITE.title}` : SITE.homeTitle;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// 404 페이지는 실제 경로가 없어 홈을 canonical로 쓴다.
+const canonicalPath = Astro.url.pathname.startsWith('/404') ? '/' : Astro.url.pathname;
+const canonical = new URL(canonicalPath, Astro.site);
 ---
 
 <!doctype html>
