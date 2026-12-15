@@ -19,15 +19,21 @@ jobs:
       - run: npm run build
       - name: Run lychee link checker on built site
         uses: lycheeverse/lychee-action@v2
+        # cbt.youngjin.com과 www.image-net.org는 데이터센터 접속을 차단해 봇으로 검증할 수 없다.
         with:
           args: >-
             --verbose
             --no-progress
             --max-retries 2
-            --timeout 15
+            --timeout 30
             --accept 200,204,206,301,302,403,429
+            --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
+            --host-concurrency 2
             --exclude "^mailto:"
             --exclude "localhost"
             --exclude "127\.0\.0\.1"
+            --exclude "cbt\.youngjin\.com"
+            --exclude "www\.image-net\.org"
+            --root-dir dist
             dist/**/*.html
           fail: true
