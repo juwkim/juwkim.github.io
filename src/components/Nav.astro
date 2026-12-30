@@ -5,6 +5,7 @@ const path = Astro.url.pathname;
 const items = [
   { href: '/posts/', label: 'Posts', active: path.startsWith('/posts') || CATEGORIES.some((c) => path.startsWith(`/${c.slug}/`)) },
   { href: '/projects/', label: 'Projects', active: path.startsWith('/projects') },
+  { href: '/boj/', label: 'BOJ', active: path.startsWith('/boj/') },
   { href: '/about/', label: 'About', active: path.startsWith('/about') },
 ];
 ---
@@ -157,8 +158,28 @@ const items = [
       margin-left: auto;
     }
     li a {
-      padding: 5px 11px;
+      padding: 5px clamp(5px, 1.8vw, 11px);
       font-size: 13px;
+    }
+  }
+  @media (max-width: 420px) {
+    .nav {
+      padding: 0 12px;
+      gap: 6px;
+    }
+    ul,
+    .nav-actions {
+      gap: 0;
+    }
+  }
+  @media (max-width: 360px) {
+    .nav {
+      gap: 4px;
+      padding: 0 8px;
+    }
+    li a {
+      padding-inline: 4px;
+      font-size: 12px;
     }
   }
 </style>

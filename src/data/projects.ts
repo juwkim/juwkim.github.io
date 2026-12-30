@@ -80,6 +80,7 @@ export const PROJECTS: Project[] = [
     ],
     tags: ['Algorithm', 'Problem Solving', 'BOJ', 'SCPC'],
     links: [
+      { label: '아카이브 보기', href: '/boj/' },
       { label: 'solved.ac', href: 'https://solved.ac/ko/u/faang12594', external: true },
       { label: '알고리즘 글', href: '/cs/algorithm/' },
     ],
