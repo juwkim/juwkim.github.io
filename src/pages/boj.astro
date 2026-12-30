@@ -67,6 +67,7 @@ const tiers = ['Ruby', 'Diamond', 'Platinum', 'Gold', 'Silver', 'Bronze', 'Unrat
             <option value="difficulty">난이도 높은 순</option>
             <option value="id">번호 오름차순</option>
             <option value="recent">최근 제출 순</option>
+            <option value="revisions">풀이 개선 기록 순</option>
             <option value="written">해설 완료 우선</option>
           </select>
           <form class="pages" id="pages" aria-label="페이지 이동" hidden>
@@ -88,7 +89,7 @@ const tiers = ['Ruby', 'Diamond', 'Platinum', 'Gold', 'Silver', 'Bronze', 'Unrat
         <template id="row">
           <a class="columns problem">
             <span class="tier"></span><span class="number"></span>
-            <span class="name"><strong></strong><span class="written" hidden>해설</span></span>
+            <span class="name"><strong></strong><span class="written" hidden>해설</span><span class="revised" hidden></span></span>
             <span class="topics"></span><span class="lang"></span><span class="runtime"></span>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <path d="m7 5 5 5-5 5"></path>
@@ -145,6 +146,11 @@ const tiers = ['Ruby', 'Diamond', 'Platinum', 'Gold', 'Silver', 'Bronze', 'Unrat
                 <div><h4>주의할 점</h4><ul id="pitfalls"></ul></div>
               </div>
             </section>
+            <section id="evolution-section" hidden>
+              <h3>풀이 개선 기록</h3>
+              <p id="evolution-summary"></p>
+              <ol id="evolution-list" class="evolution-list"></ol>
+            </section>
             <section>
               <h3>문제 요약</h3>
               <p id="summary"></p>
@@ -176,6 +182,11 @@ const tiers = ['Ruby', 'Diamond', 'Platinum', 'Gold', 'Silver', 'Bronze', 'Unrat
   :global(body:has(.archive)) {
     --muted: color-mix(in srgb, var(--fg-3), var(--fg-2) 42%);
     --accent: color-mix(in srgb, var(--blue), var(--fg) 18%);
+  }
+  :global(body:has(.archive) .nav) {
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   :global(body:has(.archive) .nav li a.active) { color: var(--accent); }
   :global(body:has(.archive) footer.page .inner) { color: var(--muted); }
@@ -467,6 +478,12 @@ const tiers = ['Ruby', 'Diamond', 'Platinum', 'Gold', 'Silver', 'Bronze', 'Unrat
     font-size: 12px;
     font-weight: 600;
   }
+  .revised {
+    white-space: nowrap;
+    font-size: 11.5px;
+    font-weight: 550;
+    color: var(--muted);
+  }
   .problem :is(.topics, .lang, .runtime), .number {
     font-size: 13px;
     color: var(--muted);
@@ -623,6 +640,54 @@ const tiers = ['Ruby', 'Diamond', 'Platinum', 'Gold', 'Silver', 'Bronze', 'Unrat
     font-weight: 550;
     margin-bottom: 16px;
     color: var(--fg);
+  }
+  #evolution-summary {
+    color: var(--fg);
+    margin-bottom: 12px;
+  }
+  #evolution-summary:empty {
+    display: none;
+  }
+  .evolution-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .evolution-list :global(li) {
+    margin-top: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg-subtle);
+  }
+  .evolution-list :global(.rev-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .evolution-list :global(.rev-head strong) {
+    font-size: 13px;
+    color: var(--fg);
+  }
+  .evolution-list :global(.rev-head a) {
+    margin-left: auto;
+    color: var(--accent);
+    font-weight: 550;
+  }
+  .evolution-list :global(.rev-head a:hover) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .evolution-list :global(.rev-note) {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--fg-2);
   }
   ol, ul {
     padding-left: 22px;

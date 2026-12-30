@@ -11,6 +11,7 @@ type Problem = {
   d: string;
   w: 0 | 1;
   s: string;
+  r?: number;
 };
 
 export type Manifest = {
@@ -20,6 +21,18 @@ export type Manifest = {
   tier_done: Record<string, number>;
   top_tags: [string, number][];
   items: Problem[];
+};
+
+type EvolutionRevision = {
+  rev: number;
+  sha?: string;
+  date: string;
+  lang: string;
+  time_ms?: number;
+  memory_kb?: number;
+  lines?: number;
+  verdict?: string;
+  note?: string;
 };
 
 type Solution = {
@@ -36,6 +49,10 @@ type Solution = {
     complexity: { time: string; space: string; note?: string };
     code_notes?: string[];
     pitfalls: string[];
+  };
+  evolution?: {
+    summary?: string;
+    revisions: EvolutionRevision[];
   };
 };
 
@@ -122,6 +139,13 @@ function rowFor(item: IndexedProblem) {
   row.querySelector('.number')!.textContent = '#' + item.id;
   row.querySelector('strong')!.textContent = item.t || '제목 없음';
   row.querySelector<HTMLElement>('.written')!.hidden = !item.w;
+  const revised = row.querySelector<HTMLElement>('.revised')!;
+  if (item.r && item.r >= 2) {
+    revised.textContent = `개선 ${item.r}회`;
+    revised.hidden = false;
+  } else {
+    revised.hidden = true;
+  }
   row.querySelector('.topics')!.textContent = item.topics.join(', ') || '—';
   row.querySelector('.lang')!.textContent = languages[item.l];
   row.querySelector('.runtime')!.textContent = format(item.ms) + ' ms';
@@ -167,6 +191,11 @@ function filter() {
     if (order === 'id') return a.id - b.id;
     if (order === 'written' && a.w !== b.w) return b.w - a.w;
     if (order === 'recent' && a.date !== b.date) return a.date < b.date ? 1 : -1;
+    if (order === 'revisions') {
+      const ra = a.r ?? 1;
+      const rb = b.r ?? 1;
+      if (ra !== rb) return rb - ra;
+    }
     return b.ts - a.ts || a.id - b.id;
   });
   const index = selected ? results.indexOf(selected) : -1;
@@ -304,8 +333,65 @@ function renderList(id: string, entries: string[] = []) {
   list.parentElement!.hidden = !entries.length;
 }
 
+function renderEvolution(evolution?: Solution['evolution']) {
+  const section = byId('evolution-section');
+  const summary = byId('evolution-summary');
+  const list = byId('evolution-list');
+  const revs = evolution?.revisions ?? [];
+  if (!revs.length) {
+    section.hidden = true;
+    summary.textContent = '';
+    list.replaceChildren();
+    return;
+  }
+  summary.textContent = evolution?.summary ?? '';
+  list.replaceChildren(
+    ...revs.map((rev) => {
+      const li = document.createElement('li');
+      const head = document.createElement('div');
+      head.className = 'rev-head';
+
+      const label = document.createElement('strong');
+      label.textContent = `${rev.rev}차 제출`;
+      head.append(label);
+
+      const metaParts: string[] = [];
+      if (rev.verdict) metaParts.push(rev.verdict);
+      const shortDate = rev.date.split(' ').slice(0, 3).join(' ');
+      if (shortDate) metaParts.push(shortDate);
+      if (rev.lang) metaParts.push(languages[rev.lang] ?? rev.lang);
+      if (typeof rev.time_ms === 'number') metaParts.push(`${format(rev.time_ms)} ms`);
+      if (typeof rev.memory_kb === 'number') metaParts.push(`${format(rev.memory_kb)} KB`);
+      if (metaParts.length) {
+        const meta = document.createElement('span');
+        meta.textContent = metaParts.join(' · ');
+        head.append(meta);
+      }
+
+      if (rev.sha) {
+        const link = document.createElement('a');
+        link.href = 'https://github.com/juwkim/boj/commit/' + encodeURIComponent(rev.sha);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = '커밋 ↗';
+        head.append(link);
+      }
+
+      li.append(head);
+      if (rev.note) {
+        const note = document.createElement('p');
+        note.className = 'rev-note';
+        note.textContent = rev.note;
+        li.append(note);
+      }
+      return li;
+    }),
+  );
+  section.hidden = false;
+}
+
 function renderSolution(solution: Solution) {
-  const { writeup, rel_path, code } = solution;
+  const { writeup, evolution, rel_path, code } = solution;
   const source = byId<HTMLAnchorElement>('source');
   source.href = 'https://github.com/juwkim/boj/tree/main/' + rel_path.split('/').map(encodeURIComponent).join('/');
   source.hidden = false;
@@ -321,6 +407,7 @@ function renderSolution(solution: Solution) {
     renderList('notes', writeup.code_notes);
     renderList('pitfalls', writeup.pitfalls);
   }
+  renderEvolution(evolution);
   byId('summary').textContent = solution.problem_summary || '문제 원문에서 내용을 확인해 주세요.';
   const spec = byId<HTMLDetailsElement>('spec');
   spec.hidden = !solution.input_spec && !solution.output_spec;
